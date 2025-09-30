@@ -1,0 +1,22 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to Amazon ECR..."
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 383856006880.dkr.ecr.us-east-1.amazonaws.com
+      - IMAGE_REPO=383856006880.dkr.ecr.us-east-1.amazonaws.com/my-ecs-app
+      - IMAGE_TAG=$CODEBUILD_RESOLVED_SOURCE_VERSION
+  build:
+    commands:
+      - echo "Building Docker image..."
+      - docker build -t $IMAGE_REPO:$IMAGE_TAG .
+  post_build:
+    commands:
+      - echo "Pushing Docker image..."
+      - docker push $IMAGE_REPO:$IMAGE_TAG
+      - echo "Writing imagedefinitions.json file..."
+      - printf '[{"name":"my-container","imageUri":"%s"}]' $IMAGE_REPO:$IMAGE_TAG > imagedefinitions.json
+
+artifacts:
+  files: imagedefinitions.json
