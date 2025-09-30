@@ -4,8 +4,6 @@ const port = 3000;
 
 app.get('/', (req, res) => {
   res.send('Hello from ECS CI/CD Pipeline 🚀');
-    res.send('Hello from surya 🚀');
-
 });
 
 app.listen(port, () => {
